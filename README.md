@@ -1,3 +1,5 @@
+**GitHub Repository:** https://github.com/Roohani-Sharma/tekqubit-submission  
+**Team:** Shivani Bhati (`@ShivaniiiBhati`) & Roohani Sharma (`@Roohani-Sharma`)
 # LotLens — AI-Powered Used Vehicle Inventory Intelligence Platform
 
 LotLens helps automobile dealerships understand **why** used vehicles are not selling—going beyond simple "days on lot" counters to predict expected turn times, flag aging anomalies, inspect pricing/listing/OpenCV photo/market signals, generate evidence-backed explanations, and manage human-approved interventions.
