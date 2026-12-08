@@ -28,6 +28,7 @@ def list_vehicles(
     risk_level: Optional[str] = Query(default=None),
     location: Optional[str] = Query(default=None),
     category: Optional[str] = Query(default=None),
+    investigation_status: Optional[str] = Query(default=None),
     sort_by: str = Query(default="days_in_inventory"),
     sort_dir: str = Query(default="desc"),
     db: Session = Depends(get_db),
@@ -50,6 +51,8 @@ def list_vehicles(
         query = query.filter(Vehicle.dealership_location == location)
     if category and category != "All":
         query = query.filter(Vehicle.category == category)
+    if investigation_status and investigation_status != "All":
+        query = query.filter(Vehicle.investigation_status == investigation_status)
 
     sort_map = {
         "days_in_inventory": Vehicle.days_in_inventory,

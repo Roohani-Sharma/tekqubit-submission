@@ -28,6 +28,13 @@ def test_end_to_end_api(client):
     assert len(crit_rows) > 0
     assert all(r["risk_level"] == "Critical" for r in crit_rows)
 
+    suv_pending = client.get("/api/vehicles?category=SUV&investigation_status=Action%20Pending")
+    assert suv_pending.status_code == 200
+    assert all(
+        r["category"] == "SUV" and r["investigation_status"] == "Action Pending"
+        for r in suv_pending.json()
+    )
+
     # 3. Vehicle Investigation & AI Explanation (Curated Scenarios)
     inv = client.get("/api/vehicles/INV-1024/investigation")
     assert inv.status_code == 200

@@ -6,20 +6,32 @@ import { EmptyState } from '../components/EmptyState';
 import { RiskBadge } from '../components/RiskBadge';
 import { StatusBadge } from '../components/StatusBadge';
 
+const INVESTIGATION_STATUSES = [
+  'Not Started',
+  'In Review',
+  'Action Pending',
+  'Action Taken',
+  'Resolved',
+];
+
 interface InventoryPageProps {
   locations: string[];
+  categories: string[];
   onInvestigate: (vehicleId: string) => void;
   refreshToken: number;
 }
 
 export const InventoryPage: React.FC<InventoryPageProps> = ({
   locations,
+  categories,
   onInvestigate,
   refreshToken,
 }) => {
   const [search, setSearch] = useState('');
   const [riskLevel, setRiskLevel] = useState('All');
   const [location, setLocation] = useState('All');
+  const [category, setCategory] = useState('All');
+  const [investigationStatus, setInvestigationStatus] = useState('All');
   const [sortBy, setSortBy] = useState('days_in_inventory');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [vehicles, setVehicles] = useState<VehicleSummary[]>([]);
@@ -34,6 +46,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
         search,
         risk_level: riskLevel,
         location,
+        category,
+        investigation_status: investigationStatus,
         sort_by: sortBy,
         sort_dir: sortDir,
       });
@@ -50,7 +64,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
       loadVehicles();
     }, 150);
     return () => clearTimeout(timer);
-  }, [search, riskLevel, location, sortBy, sortDir, refreshToken]);
+  }, [search, riskLevel, location, category, investigationStatus, sortBy, sortDir, refreshToken]);
 
   const toggleSort = (col: string) => {
     if (sortBy === col) {
@@ -116,6 +130,34 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
             ))}
           </select>
 
+          <select
+            aria-label="Filter by category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+          >
+            <option value="All">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by investigation status"
+            value={investigationStatus}
+            onChange={(e) => setInvestigationStatus(e.target.value)}
+            className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+          >
+            <option value="All">All Statuses</option>
+            {INVESTIGATION_STATUSES.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+
           <button
             onClick={() => toggleSort('days_in_inventory')}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors"
@@ -144,6 +186,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
             setSearch('');
             setRiskLevel('All');
             setLocation('All');
+            setCategory('All');
+            setInvestigationStatus('All');
           }}
         />
       ) : (

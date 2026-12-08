@@ -48,6 +48,7 @@ export const api = {
     risk_level?: string;
     location?: string;
     category?: string;
+    investigation_status?: string;
     sort_by?: string;
     sort_dir?: string;
   }): Promise<VehicleSummary[]> {
