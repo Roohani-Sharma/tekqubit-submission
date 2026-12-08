@@ -6,6 +6,7 @@ import {
   Clock,
   DollarSign,
   Filter,
+  IndianRupee,
   TrendingUp,
 } from 'lucide-react';
 import {
@@ -53,6 +54,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currency, setCurrency] = useState<'USD' | 'INR'>('USD');
+  const USD_TO_INR=92;
+  const formatCurrency = (amountInUsd: number) => {
+    if (currency === 'INR') {
+      const inrAmount = Math.round(amountInUsd * USD_TO_INR);
+      return `₹${inrAmount.toLocaleString('en-IN')}`;
+    }
+    return `$${Math.round(amountInUsd).toLocaleString('en-US')}`;
+  };
+
 
   const fetchData = async () => {
     setLoading(true);
@@ -140,6 +151,31 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               ))}
             </select>
           </div>
+
+          <div className="inline-flex items-center bg-white border border-slate-200 rounded-lg p-0.5 shadow-sm text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setCurrency('USD')}
+              className={`px-2.5 py-1 rounded-md transition-colors ${
+                currency === 'USD'
+                  ? 'bg-slate-900 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              $ USD
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrency('INR')}
+              className={`px-2.5 py-1 rounded-md transition-colors ${
+                currency === 'INR'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              ₹ INR
+            </button>
+          </div>
         </div>
       </div>
 
@@ -175,9 +211,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         />
         <MetricCard
           title="Holding Cost Exposure"
-          value={`$${Math.round(data.estimated_holding_cost_exposure).toLocaleString()}`}
-          subtitle={`$${Math.round(data.excess_holding_cost_exposure).toLocaleString()} excess days ($42/day)`}
-          icon={DollarSign}
+          value={formatCurrency(data.estimated_holding_cost_exposure)}
+          subtitle={`${formatCurrency(data.excess_holding_cost_exposure)} excess days (${formatCurrency(42)}/day)`}
+          icon={currency === 'INR' ? IndianRupee : DollarSign}
           accent="slate"
         />
       </div>
