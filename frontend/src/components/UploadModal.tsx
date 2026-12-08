@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
-import { FileSpreadsheet, Upload, X } from 'lucide-react';
+import { AlertTriangle, Download, FileSpreadsheet, Upload, X } from 'lucide-react';
 import { api } from '../api/client';
 import type { UploadResponse } from '../types';
+
+const SAMPLE_CSV = [
+  'id,make,model,year,mileage,category,dealership_location,listed_price,comparable_market_median,days_in_inventory',
+  'INV-9101,Toyota,RAV4,2023,24500,SUV,Metro North,31800,29600,39',
+  'INV-9102,Honda,Civic,2024,14200,Compact,Eastgate Pre-Owned,23900,24200,14',
+].join('\n');
 
 export const UploadModal: React.FC<{
   open: boolean;
@@ -14,6 +20,16 @@ export const UploadModal: React.FC<{
   const [result, setResult] = useState<UploadResponse | null>(null);
 
   if (!open) return null;
+
+  const handleDownloadSample = () => {
+    const blob = new Blob([SAMPLE_CSV], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'lotlens_sample_inventory.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,6 +76,18 @@ export const UploadModal: React.FC<{
             with the trained ML model and updates risk levels automatically.
           </p>
 
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] text-slate-500">Need a starting format?</span>
+            <button
+              type="button"
+              onClick={handleDownloadSample}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:text-teal-800"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download sample CSV
+            </button>
+          </div>
+
           <label className="block border-2 border-dashed border-slate-200 rounded-lg p-6 text-center cursor-pointer hover:border-teal-400 transition-colors">
             <Upload className="w-6 h-6 text-slate-400 mx-auto mb-2" />
             <span className="text-sm font-medium text-slate-700">
@@ -80,12 +108,27 @@ export const UploadModal: React.FC<{
           )}
 
           {result && (
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-1">
-              <div className="font-semibold">Import complete</div>
-              <div>
-                Processed {result.rows_processed} rows: {result.vehicles_added} added,{' '}
-                {result.vehicles_updated} updated.
+            <div className="space-y-2">
+              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-1">
+                <div className="font-semibold">Import complete</div>
+                <div>
+                  Processed {result.rows_processed} rows: {result.vehicles_added} added,{' '}
+                  {result.vehicles_updated} updated.
+                </div>
               </div>
+              {result.errors.length > 0 && (
+                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+                  <div className="font-semibold flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                    {result.errors.length} row(s) skipped due to validation errors
+                  </div>
+                  <ul className="list-disc pl-4 space-y-0.5 max-h-24 overflow-y-auto">
+                    {result.errors.map((errMsg, idx) => (
+                      <li key={idx}>{errMsg}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 
