@@ -12,3 +12,5 @@ build/
 coverage/
 .DS_Store
 Thumbs.db
+.pytest_cache/
+backend/data/*.joblib
