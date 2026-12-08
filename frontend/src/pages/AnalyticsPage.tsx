@@ -86,7 +86,7 @@ export const AnalyticsPage: React.FC<{ refreshToken: number }> = ({ refreshToken
 
       {/* ML Model Transparency Card */}
       {data.model_info?.model_name && (
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5">
+        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600 border border-teal-100">
@@ -126,6 +126,52 @@ export const AnalyticsPage: React.FC<{ refreshToken: number }> = ({ refreshToken
               </div>
             </div>
           </div>
+
+          {data.model_info.feature_importances?.length > 0 && (
+            <div className="pt-4 border-t border-slate-100">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Turn-Time Model Feature Importances (% contribution, leakage-free)
+                </h3>
+                <span className="text-[11px] text-slate-400">
+                  days_in_inventory excluded from training
+                </span>
+              </div>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={data.model_info.feature_importances}
+                    layout="vertical"
+                    margin={{ left: 16, right: 24, top: 4, bottom: 4 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
+                    <XAxis
+                      type="number"
+                      unit="%"
+                      tick={{ fontSize: 11, fill: '#64748b' }}
+                    />
+                    <YAxis
+                      dataKey="feature"
+                      type="category"
+                      width={150}
+                      tick={{ fontSize: 11, fill: '#334155', fontWeight: 500 }}
+                    />
+                    <Tooltip
+                      formatter={(value: number) => [`${value}%`, 'Importance']}
+                      contentStyle={{ borderRadius: '8px', fontSize: '12px' }}
+                    />
+                    <Bar
+                      dataKey="importance"
+                      name="Importance (%)"
+                      fill="#0d9488"
+                      radius={[0, 4, 4, 0]}
+                      barSize={16}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

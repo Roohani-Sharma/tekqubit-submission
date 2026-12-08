@@ -17,6 +17,14 @@ export function App() {
     'Southpoint Motors',
     'Eastgate Pre-Owned',
   ]);
+  const [categories, setCategories] = useState<string[]>([
+    'Compact',
+    'Hybrid/EV',
+    'Luxury',
+    'SUV',
+    'Sedan',
+    'Truck',
+  ]);
   const [pendingCount, setPendingCount] = useState<number>(0);
   const [modelMae, setModelMae] = useState<number>(3.8);
   const [uploadOpen, setUploadOpen] = useState<boolean>(false);
@@ -29,6 +37,7 @@ export function App() {
         api.getRecommendations({ status: 'Pending' }),
       ]);
       setLocations(dash.locations);
+      setCategories(dash.categories);
       setModelMae(dash.model_mae);
       setPendingCount(pending.length);
     } catch {
@@ -96,6 +105,7 @@ export function App() {
           {activePage === 'inventory' && (
             <InventoryPage
               locations={locations}
+              categories={categories}
               onInvestigate={handleInvestigate}
               refreshToken={refreshToken}
             />
